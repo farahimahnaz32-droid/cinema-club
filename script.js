@@ -6,7 +6,7 @@ const signInForm = document.getElementById("signInForm");
 const logInForm = document.getElementById("logInForm");
 
 
-// SIGN IN TAB
+// SIGNing IN TAB
 
 signInTab.addEventListener("click", function () {
 
@@ -19,7 +19,7 @@ signInTab.addEventListener("click", function () {
 });
 
 
-// LOG IN TAB
+// LOGing IN TAB
 
 logInTab.addEventListener("click", function () {
 
@@ -206,7 +206,6 @@ logInForm.addEventListener("submit", function (event) {
 
         passwordError.textContent =
             "Password must be at least 6 characters.";
-
         valid = false;
 
     }

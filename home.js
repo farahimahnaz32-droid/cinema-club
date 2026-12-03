@@ -6,10 +6,28 @@ const sortMovies = document.getElementById("sortMovies");
 const filterTabs = document.querySelector(".filter-tabs");
 const sideBarTags = document.querySelector(".tags");
 
-if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
+// modal elements
+const movieModal = document.getElementById("movieModal");
+const movieForm = document.getElementById("movieForm");
+const formError = document.getElementById("formError");
+const closeModalButton = document.getElementById("closeModal");
+const cancelModalButton = document.getElementById("cancelModal");
+
+if (
+  !themeToggle ||
+  !searchInput ||
+  !movieBox ||
+  !sortMovies ||
+  !filterTabs ||
+  !movieModal ||
+  !movieForm ||
+  !formError ||
+  !closeModalButton ||
+  !cancelModalButton
+) {
   console.error("CineTrack is missing a required HTML element.");
 } else {
-  //THEME
+  // ---------- THEME ----------
 
   const resultCount = document.getElementById("resultCount");
   const themeIcon = themeToggle.querySelector("i");
@@ -35,7 +53,7 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     setTheme(currentTheme === "dark" ? "light" : "dark");
   });
 
-  //MOVIE DATA
+  // ---------- MOVIE DATA ----------
 
   // Read the movie cards already in your HTML and turn them into objects.
   function getMoviesFromHTML() {
@@ -92,7 +110,7 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     saveMovies();
   }
 
-  //ADD MOVIE BUTTON
+  // ---------- ADD MOVIE BUTTON ----------
 
   const addMovieButton = document.createElement("button");
   addMovieButton.id = "addMovieButton";
@@ -101,37 +119,68 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
   addMovieButton.textContent = "+ Add a movie";
   filterTabs.insertAdjacentElement("afterend", addMovieButton);
 
-  // Ask for movie details and add a new movie object.
-  addMovieButton.addEventListener("click", () => {
-    const title = prompt("Movie title:");
-    if (title === null || title.trim() === "") {
-      alert("Please enter a movie title.");
+  // ---------- ADD MOVIE MODAL ----------
+
+  function openModal() {
+    movieModal.classList.add("open");
+    document.getElementById("movieTitle").focus();
+  }
+
+  function closeModal() {
+    movieModal.classList.remove("open");
+    movieForm.reset();
+    formError.textContent = "";
+  }
+
+  addMovieButton.addEventListener("click", openModal);
+  closeModalButton.addEventListener("click", closeModal);
+  cancelModalButton.addEventListener("click", closeModal);
+
+  // Click on the dark background (but not inside the white box).
+  movieModal.addEventListener("click", (event) => {
+    if (event.target === movieModal) closeModal();
+  });
+
+  // The Escape key closes the modal.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  // Save the new movie when the form is submitted.
+  movieForm.addEventListener("submit", (event) => {
+    // Stop the form from reloading the page.
+    event.preventDefault();
+
+    const title = document.getElementById("movieTitle").value.trim();
+    const year = document.getElementById("movieYear").value.trim();
+    const genre = document.getElementById("movieGenre").value.trim();
+    const rating = Number(document.getElementById("movieRating").value);
+    const poster = document.getElementById("moviePoster").value.trim();
+
+    // ----- guards: stop if something is wrong -----
+    if (title === "") {
+      formError.textContent = "Please enter a movie title.";
       return;
     }
-
-    const year = prompt("Release year:");
-    const genre = prompt("Genre:");
-    const ratingText = prompt("Your rating from 1 to 10:");
-    const rating = Number(ratingText);
 
     if (!Number.isFinite(rating) || rating < 1 || rating > 10) {
-      alert("Rating must be a number from 1 to 10.");
+      formError.textContent = "Rating must be a number from 1 to 10.";
       return;
     }
 
-    const poster = prompt("Poster path, for example ./images/dune.jpg:");
-    if (poster === null || poster.trim() === "") {
-      alert("Please enter the path to a poster image.");
+    if (poster === "") {
+      formError.textContent = "Please enter the path to a poster image.";
       return;
     }
 
+    // ----- everything is fine: add the movie -----
     movies.push({
       id: Date.now(),
-      title: title.trim(),
-      year: year ? year.trim() : "",
-      genre: genre ? genre.trim() : "Unknown",
+      title,
+      year,
+      genre: genre || "Unknown",
       rating,
-      poster: poster.trim(),
+      poster,
       watched: false,
       favorite: false,
       review: "",
@@ -140,9 +189,10 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
 
     saveMovies();
     renderMovies();
+    closeModal();
   });
 
-  //DISPLAY MOVIES
+  // ---------- DISPLAY MOVIES ----------
 
   // Escape text before inserting it into HTML.
   function escapeHTML(value) {
@@ -283,7 +333,7 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     updateStats();
   }
 
-  //COUNTS
+  // ---------- COUNTS ----------
 
   function updateStats() {
     const watchedCount = movies.filter((movie) => movie.watched).length;
@@ -294,7 +344,7 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     document.getElementById("favoriteCount").textContent = favoriteCount;
   }
 
-  //SEARCH, FILTER, AND SORT
+  // ---------- SEARCH, FILTER, AND SORT ----------
 
   searchInput.addEventListener("input", () => {
     searchText = searchInput.value.trim().toLowerCase();
@@ -318,7 +368,8 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     renderMovies();
   });
 
-  //SIDEBAR GENRES
+  // ---------- SIDEBAR GENRES ----------
+
   if (sideBarTags) {
     sideBarTags.addEventListener("click", (event) => {
       const clickedLink = event.target.closest("[data-genre]");
@@ -339,7 +390,7 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     });
   }
 
-  //MOVIE CARD BUTTONS
+  // ---------- MOVIE CARD BUTTONS ----------
 
   // One listener handles buttons on all cards, including newly added ones.
   movieBox.addEventListener("click", (event) => {
@@ -380,6 +431,6 @@ if (!themeToggle || !searchInput || !movieBox || !sortMovies || !filterTabs) {
     renderMovies();
   });
 
-  // Drawing the page using the movie data when the app opens.
+  // Draw the page using the movie data when the app opens.
   renderMovies();
 }

@@ -13,7 +13,7 @@
   </head>
 
   <body>
-    <!--my main conrainer-->
+    <!--my main container-->
     <section class="main-container">
       <div class="first-layout">
         <aside class="side-bar">
@@ -63,7 +63,7 @@
             </a>
           </section>
         </aside>
-        <!--themain container(on the right and center)-->
+        <!--the main container(on the right and center)-->
         <main class="content">
           <header class="topbar">
             <label class="search" for="movie-search">
@@ -74,7 +74,7 @@
               <input id="movie-search" type="search" placeholder=" " />
               <span class="search-label">Search movies</span>
             </label>
-            <!--light and dark mood button-->
+            <!--light and dark mode button-->
             <button
               id="themeToggle"
               class="theme-toggle"
@@ -97,7 +97,7 @@
               <h1>My List</h1>
             </div>
           </section>
-          <!--starting of movie cards-->
+          <!--stats-->
           <section class="stats" aria-label="Movie statistics">
             <div class="stat-card">
               <span id="totalCount">0</span>
@@ -140,21 +140,19 @@
                 Favorites
               </button>
             </div>
-            <!--sorting movies y filter tabs-->
+            <!--sorting movies-->
             <select id="sortMovies" aria-label="Sort movies">
               <option value="newest">Newest first</option>
               <option value="rating">Highest rating</option>
               <option value="title">Title A–Z</option>
             </select>
           </div>
-          <!--main section of movie cards-->
-          <section
-            id="movieGrid"
-            class="movie-grid"
-            aria-label="Your movies"
-            aria-live="polite"
-          ></section>
-          <div class="movie-box">
+
+          <!--"X movies found" text: it is OUTSIDE .movie-box so JS does not delete it-->
+          <p id="resultCount"></p>
+
+          <!--main section of movie cards (JS redraws everything inside this box)-->
+          <div class="movie-box" aria-live="polite">
             <article class="movie-card">
               <div class="poster-wrap">
                 <img src="./images/friends.jpg" alt="Friends poster" />
@@ -340,7 +338,7 @@
                 <button
                   class="favorite-button"
                   type="button"
-                  aria-label="Add Joun Wick to favorites"
+                  aria-label="Add John Wick to favorites"
                 >
                   <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 </button>
@@ -377,6 +375,7 @@
                 </div>
               </div>
             </article>
+
             <article class="movie-card">
               <div class="poster-wrap">
                 <img src="./images/devil.jpg" alt="devil wears prada poster" />
@@ -445,6 +444,7 @@
                 </div>
               </div>
             </article>
+
             <article class="movie-card">
               <div class="poster-wrap">
                 <img src="./images/black swan.jpg" alt="Black swan poster" />
@@ -466,6 +466,7 @@
                 </div>
               </div>
             </article>
+
             <article class="movie-card">
               <div class="poster-wrap">
                 <img
@@ -490,6 +491,7 @@
                 </div>
               </div>
             </article>
+
             <article class="movie-card">
               <div class="poster-wrap">
                 <img
@@ -514,12 +516,78 @@
                 </div>
               </div>
             </article>
-            <!--calude request-->
-            <p id="resultCount"></p>
           </div>
         </main>
       </div>
     </section>
+    <!--modal-->
+    <!-- ===== Add movie modal ===== -->
+    <div class="modal-overlay" id="movieModal">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <div class="modal-header">
+          <h2 id="modalTitle">Add a movie</h2>
+          <button
+            type="button"
+            class="modal-close"
+            id="closeModal"
+            aria-label="Close"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="movieForm" novalidate>
+          <label>
+            Title
+            <input id="movieTitle" type="text" placeholder="e.g. Dune" />
+          </label>
+
+          <div class="form-row">
+            <label>
+              Year
+              <input id="movieYear" type="text" placeholder="2021" />
+            </label>
+            <label>
+              Rating (1-10)
+              <input
+                id="movieRating"
+                type="number"
+                step="0.1"
+                placeholder="8.5"
+              />
+            </label>
+          </div>
+
+          <label>
+            Genre
+            <input id="movieGenre" type="text" placeholder="Action, Drama..." />
+          </label>
+
+          <label>
+            Poster path
+            <input
+              id="moviePoster"
+              type="text"
+              placeholder="./images/dune.jpg"
+            />
+          </label>
+
+          <p class="form-error" id="formError"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="cancelModal">
+              Cancel
+            </button>
+            <button type="submit" class="btn-save">Save movie</button>
+          </div>
+        </form>
+      </div>
+    </div>
     <script src="home.js"></script>
   </body>
 </html>
